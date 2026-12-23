@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 Category = Literal[
     "order_status", "billing", "account", "refund_dispute", "bug_report", "out_of_scope"
@@ -34,6 +34,12 @@ class InboundTicket(BaseModel):
     sender: str = Field(min_length=1, max_length=320)
     subject: str = ""
     body: str = ""
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def replace_broken_unicode(cls, value: object) -> object:
+        """Badly encoded emails can carry lone surrogates, which SQLite and JSON cannot store."""
+        return value.encode("utf-8", "replace").decode() if isinstance(value, str) else value
 
 
 class TriageDecision(BaseModel):
