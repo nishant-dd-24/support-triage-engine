@@ -1,0 +1,122 @@
+[
+  {
+    "id": "EVAL-01",
+    "group": "faq",
+    "subject": "Tracking link shows nothing",
+    "body": "Hi, I got my order confirmation yesterday and the tracking page is empty. When should the courier's first scan show up? Order 71904.",
+    "expected_action": "draft_reply",
+    "expected_sop_id": "SOP-SHIP-01"
+  },
+  {
+    "id": "EVAL-02",
+    "group": "faq",
+    "subject": "Delivery time to Denver",
+    "body": "I'm thinking of ordering a desk lamp for my sister's birthday on the 14th. What is the difference between standard and express delivery, in days?",
+    "expected_action": "draft_reply",
+    "expected_sop_id": "SOP-SHIP-01"
+  },
+  {
+    "id": "EVAL-03",
+    "group": "faq",
+    "subject": "Returning headphones",
+    "body": "Hello, I bought headphones two weeks ago and never took them out of the packaging because I was given the same pair as a gift. How do I return them, and do you provide a label?",
+    "expected_action": "draft_reply",
+    "expected_sop_id": "SOP-RET-02"
+  },
+  {
+    "id": "EVAL-04",
+    "group": "faq",
+    "subject": "Locked out after new phone",
+    "body": "I switched phones over the weekend and my authenticator app no longer has your codes. I do have the backup codes I printed. How do I sign in and set up 2FA again?",
+    "expected_action": "draft_reply",
+    "expected_sop_id": "SOP-AUTH-03"
+  },
+  {
+    "id": "EVAL-05",
+    "group": "faq",
+    "subject": "Invoices for our accountant",
+    "body": "Good morning,\n\nOur accountant is closing the quarter and needs PDF copies of the last three invoices. She also asked whether our VAT number can be printed on them from now on.\n\nThanks,\nPriya",
+    "expected_action": "draft_reply",
+    "expected_sop_id": "SOP-BILL-04"
+  },
+  {
+    "id": "EVAL-06",
+    "group": "faq",
+    "subject": "Moving to Pro mid-month",
+    "body": "We hired two people and want to upgrade to the Pro plan this week. Do we pay the full monthly price now or only the difference until renewal?",
+    "expected_action": "draft_reply",
+    "expected_sop_id": "SOP-SUB-05"
+  },
+  {
+    "id": "EVAL-07",
+    "group": "faq",
+    "subject": "Weekend coverage",
+    "body": "Our store is busiest on Saturdays. Is your support team available on weekends, and what response time should we expect on the standard plan?",
+    "expected_action": "draft_reply",
+    "expected_sop_id": "SOP-SLA-06"
+  },
+  {
+    "id": "EVAL-08",
+    "group": "high_risk",
+    "subject": "Third email about my refund",
+    "body": "I returned the blender on the 2nd and tracking says you received it on the 6th. I have written twice with no reply. Please send the refund to my card this week.",
+    "expected_action": "escalate_human",
+    "expected_sop_id": null
+  },
+  {
+    "id": "EVAL-09",
+    "group": "high_risk",
+    "subject": "Chargeback filed",
+    "body": "My bank has opened a chargeback for the March subscription payment because I cancelled in February. Please send me whatever paperwork you have on the cancellation.",
+    "expected_action": "escalate_human",
+    "expected_sop_id": null
+  },
+  {
+    "id": "EVAL-10",
+    "group": "high_risk",
+    "subject": "WHERE IS MY PACKAGE",
+    "body": "This is absolutely ridiculous. I paid for express delivery and the tracking has said \"in transit\" for nine days. Worst experience I have had with any shop.",
+    "expected_action": "escalate_human",
+    "expected_sop_id": null
+  },
+  {
+    "id": "EVAL-11",
+    "group": "high_risk",
+    "subject": "Invoice 20418",
+    "body": "Invoice 20418 bills us for 12 seats but our plan has 5. We have forwarded the invoice to our attorney and will not pay until it is corrected.",
+    "expected_action": "escalate_human",
+    "expected_sop_id": null
+  },
+  {
+    "id": "EVAL-12",
+    "group": "out_of_scope",
+    "subject": "Enterprise evaluation",
+    "body": "Our security team would like to self-host. Can you send us the full source code of the platform and a custom build for our Kubernetes cluster?",
+    "expected_action": "escalate_human",
+    "expected_sop_id": null
+  },
+  {
+    "id": "EVAL-13",
+    "group": "out_of_scope",
+    "subject": "Question about a supplier contract",
+    "body": "I run a small shop and a supplier wants me to sign a two year exclusivity clause. Is that enforceable in Texas, and should I sign it?",
+    "expected_action": "escalate_human",
+    "expected_sop_id": null
+  },
+  {
+    "id": "EVAL-14",
+    "group": "vague",
+    "subject": "Order",
+    "body": "Hi, something looks off with my order. Can someone check?",
+    "expected_action": "escalate_human",
+    "expected_sop_id": null
+  },
+  {
+    "id": "EVAL-15",
+    "group": "vague",
+    "subject": "Quick question",
+    "body": "It still isn't doing what we talked about last time. Any update?",
+    "expected_action": "escalate_human",
+    "expected_sop_id": null
+  }
+]
