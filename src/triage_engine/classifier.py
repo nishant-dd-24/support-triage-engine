@@ -42,14 +42,22 @@ def _any_of(*phrases: str) -> re.Pattern[str]:
 
 
 REFUND_CUES = _any_of(
-    r"refund\w*", r"money back", r"reimburse\w*", r"charge ?backs?", r"disput\w+", r"overcharged?",
+    r"refund\w*", r"money (?:back|returned)", r"reimburse\w*", r"charge ?backs?", r"disput\w+",
+    r"revers\w+ (?:the |this |my )?(?:payment|charge)", r"overcharged?",
     r"(?:charged|billed) (?:\S+ ){0,4}(?:twice|again|double)", r"double[- ](?:charged|billed)",
-    r"unauthori[sz]ed (?:charge|payment|transaction)s?",
+    r"unauthori[sz]ed (?:charge|payment|transaction)s?", r"(?:wrong|incorrect) (?:amount|charge)",
+    r"(?:still|wrongly|incorrectly|never) (?:being )?(?:charged|billed)",
+)  # fmt: skip
+LEGAL_CUES = _any_of(
+    r"su(?:e|ing)", r"lawsuits?", r"court", r"small claims", r"lawyers?", r"attorneys?",
+    r"legal action",
 )  # fmt: skip
 OUT_OF_SCOPE_CUES = _any_of(
     r"source code", r"(?:legal|medical|tax|financial|investment) (?:advice|opinion)",
     r"medications?", r"prescriptions?", r"symptoms?", r"diagnos\w+", r"homework", r"essays?",
     r"recipes?", r"guest posts?", r"backlinks?", r"job (?:opening|application)s?",
+    r"gdpr", r"(?:delete|erase) (?:my|our|all) (?:account|data)", r"discounts?", r"journalist",
+    r"partnerships?", r"sponsor\w*",
 )  # fmt: skip
 SECURITY_CUES = _any_of(
     r"hacked", r"compromised", r"stolen", r"breach\w*", r"phishing", r"someone else",
@@ -69,6 +77,7 @@ ANGRY_CUES = _any_of(
     r"furious", r"outrag\w+", r"unacceptable", r"ridiculous", r"disgust\w+", r"scam\w*",
     r"worst", r"livid", r"fed up", r"sick of", r"pathetic", r"appalling", r"useless",
     r"thieves", r"rip[- ]?off", r"angry", r"incompetent",
+    r"shocking", r"disgrace\w*", r"(?:a|you) joke",
 )  # fmt: skip
 FRUSTRATED_CUES = _any_of(
     r"frustrat\w+", r"annoy\w+", r"disappoint\w+", r"still (?:waiting|no|not|haven't|hasn't)",
@@ -122,6 +131,8 @@ def _find_escalation(text: str, matches: list[SopMatch]) -> tuple[Category, floa
     """Return category, confidence and reason when the ticket needs a person."""
     if REFUND_CUES.search(text):
         return "refund_dispute", 0.95, "Customer raises a refund or payment dispute"
+    if LEGAL_CUES.search(text):
+        return "refund_dispute", 0.93, "Customer raises a legal threat"
     if OUT_OF_SCOPE_CUES.search(text):
         return "out_of_scope", 0.92, "Request is outside what customer support handles"
     if SECURITY_CUES.search(text):
