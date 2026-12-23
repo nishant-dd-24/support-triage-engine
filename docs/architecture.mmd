@@ -1,0 +1,19 @@
+flowchart TD
+    email["Customer email<br/>Gmail via n8n, or any HTTP client"]
+    retrieve["SOP retrieval<br/>Top 2 of 6 policies, or none if relevance is under 0.15"]
+    classify["Classifier<br/>Offline mock, or any OpenAI-compatible LLM"]
+    guard{"Deterministic guardrails<br/>Confidence, sentiment, category,<br/>legal terms, SOP citation"}
+    draft["Draft reply<br/>pending_approval, cites its SOP"]
+    review["Person reviews<br/>approved or rejected"]
+    escalate["Human queue<br/>escalated, no draft, reasons listed"]
+    store[("SQLite<br/>One row per message ID, source of the ROI metrics")]
+
+    email -->|POST /tickets/ingest| retrieve
+    retrieve --> classify
+    classify -->|LLM errors escalate too| guard
+    guard -->|every check passes| draft
+    guard -->|any check fails| escalate
+    draft --> review
+    draft --> store
+    review --> store
+    escalate --> store
