@@ -1,0 +1,44 @@
+[
+  {
+    "doc_id": "SOP-SHIP-01",
+    "title": "Shipping & Tracking",
+    "category": "order_status",
+    "keywords": ["order", "shipping", "shipment", "delivery", "deliver", "track", "tracking", "package", "parcel", "courier", "arrive", "transit"],
+    "text": "Orders ship within 2 business days, and the tracking link is emailed as soon as the courier collects the package. Standard delivery takes 3 to 5 business days, and express delivery takes 1 to 2 business days. Tracking can take up to 24 hours to show the first scan. If tracking has not moved for 5 business days, reply to this email with your order number and we will open a trace with the courier. The delivery address can be changed until the order has shipped."
+  },
+  {
+    "doc_id": "SOP-RET-02",
+    "title": "30-Day Return Policy",
+    "category": "order_status",
+    "keywords": ["return", "exchange", "unused", "unopened", "packaging", "label", "window", "size", "send back", "item"],
+    "text": "Items can be returned within 30 days of delivery if they are unused and in their original packaging. To start a return, open Orders in your account, choose the item and select Request return. We email a prepaid return label within 1 business day. Exchanges for another size or color follow the same steps and ship once the original item is scanned by the courier. Gift cards and clearance items cannot be returned."
+  },
+  {
+    "doc_id": "SOP-AUTH-03",
+    "title": "Password & 2FA Reset",
+    "category": "account",
+    "keywords": ["password", "reset", "login", "log in", "sign in", "2fa", "authenticator", "code", "locked", "forgot", "backup"],
+    "text": "To reset your password, choose Forgot password on the sign-in page and follow the link we email you, which stays valid for 60 minutes. If the reset email does not arrive within 10 minutes, check your spam folder and confirm you are using the address registered on the account. If you have lost your 2FA device, sign in with one of the backup codes you saved during setup, then add a new authenticator app under Security settings. If you have no backup codes, our team must verify your identity before 2FA can be removed. We will never ask for your password or a 2FA code by email."
+  },
+  {
+    "doc_id": "SOP-BILL-04",
+    "title": "Invoice Copies & Tax Receipts",
+    "category": "billing",
+    "keywords": ["invoice", "receipt", "tax", "vat", "billing", "pdf", "copy", "accounting", "company details"],
+    "text": "Every invoice and tax receipt is available as a PDF under Settings, Billing, Invoice history. To add a company name, billing address or VAT number, update your billing details before the next renewal and it will appear on all later invoices. If an issued invoice needs corrected company details, reply with the invoice number and the correct details and we will reissue it within 2 business days. Invoices are emailed to the billing contact on the day of each payment."
+  },
+  {
+    "doc_id": "SOP-SUB-05",
+    "title": "Plan Upgrade & Cancellation",
+    "category": "billing",
+    "keywords": ["plan", "upgrade", "downgrade", "cancel", "cancellation", "subscription", "renewal", "pro", "seats", "monthly", "annual"],
+    "text": "You can upgrade, downgrade or cancel your subscription at any time under Settings, Plan. Upgrades take effect immediately and the price difference is prorated for the rest of the billing period. Downgrades take effect at the next renewal date. When you cancel, the plan stays active until the end of the period you have already paid for. Your data is kept for 90 days after cancellation, so you can reactivate without losing anything."
+  },
+  {
+    "doc_id": "SOP-SLA-06",
+    "title": "Support Hours & Response SLA",
+    "category": "account",
+    "keywords": ["support", "hours", "response time", "sla", "weekend", "holiday", "phone", "open", "available"],
+    "text": "Our support team is available Monday to Friday, 9:00 to 18:00 Eastern Time, excluding US public holidays. We send a first response within 8 business hours on standard plans and within 2 business hours on Pro plans. Service outages are monitored around the clock, including weekends. Tickets received outside support hours are answered in order on the next business day."
+  }
+]
