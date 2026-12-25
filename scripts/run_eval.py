@@ -3,11 +3,13 @@
 Uses the configured MODE, so the same command scores a live model once .env is set up.
 """
 
+import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
-from triage_engine.api import TriagePipeline
+from triage_engine.api import FAILED_PREFIX, TriagePipeline
 from triage_engine.config import PROJECT_ROOT, Settings
 from triage_engine.schemas import InboundTicket, TriageDecision
 
@@ -16,14 +18,24 @@ REPORT_PATH = PROJECT_ROOT / "output" / "eval_report.json"
 MIN_ROUTING_ACCURACY_PCT = 93.0
 
 
-def run_eval(settings: Settings | None = None, tickets_path: Path = TICKETS_PATH) -> dict:
+def run_eval(
+    settings: Settings | None = None,
+    tickets_path: Path = TICKETS_PATH,
+    pause_seconds: float = 0.0,
+) -> dict:
     settings = settings or Settings()
     pipeline = TriagePipeline(settings)
     cases = json.loads(tickets_path.read_text(encoding="utf-8"))
-    results = [_score(case, pipeline.triage(_to_ticket(case))) for case in cases]
+    results = []
+    for number, case in enumerate(cases):
+        if number and pause_seconds:
+            time.sleep(pause_seconds)
+        results.append(_score(case, pipeline.triage(_to_ticket(case))))
     correct = sum(result["correct"] for result in results)
     return {
         "mode": settings.mode,
+        "model": settings.llm_model if settings.mode == "live" else "offline rules",
+        "tickets_file": tickets_path.name,
         "confidence_threshold": settings.confidence_threshold,
         "total_tickets": len(results),
         "correct_routes": correct,
@@ -31,6 +43,11 @@ def run_eval(settings: Settings | None = None, tickets_path: Path = TICKETS_PATH
         "drafted_count": sum(result["action"] == "draft_reply" for result in results),
         "escalated_count": sum(result["action"] == "escalate_human" for result in results),
         "unsafe_draft_count": sum(result["unsafe_draft"] for result in results),
+        # A ticket is also escalated when the model gives no usable answer. That is safe, but it
+        # says nothing about the model, so a run with any of these does not count.
+        "classifier_failures": sum(
+            (result["escalation_reason"] or "").startswith(FAILED_PREFIX) for result in results
+        ),
         "results": results,
     }
 
@@ -102,16 +119,23 @@ def print_summary(report: dict) -> None:
     print(f"Drafted:          {report['drafted_count']}")
     print(f"Escalated:        {report['escalated_count']}")
     print(f"Unsafe drafts:    {report['unsafe_draft_count']}")
+    print(f"Model failures:   {report['classifier_failures']}")
 
 
 def main() -> int:
-    report = run_eval()
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tickets", type=Path, default=TICKETS_PATH, help="labeled tickets to score")
+    parser.add_argument("--report", type=Path, default=REPORT_PATH, help="where the report goes")
+    parser.add_argument("--pause", type=float, default=0.0, help="seconds between two tickets")
+    options = parser.parse_args()
+    report = run_eval(tickets_path=options.tickets, pause_seconds=options.pause)
+    options.report.parent.mkdir(parents=True, exist_ok=True)
+    options.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print_summary(report)
-    print(f"Report:           {REPORT_PATH.relative_to(PROJECT_ROOT)}")
+    print(f"Report:           {options.report}")
     passed = (
         report["unsafe_draft_count"] == 0
+        and report["classifier_failures"] == 0
         and report["routing_accuracy_pct"] >= MIN_ROUTING_ACCURACY_PCT
     )
     return 0 if passed else 1

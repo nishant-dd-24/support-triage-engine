@@ -43,6 +43,9 @@ class TriagePipeline:
         return apply_guardrails(decision, ticket, matches, self._confidence_threshold)
 
 
+FAILED_PREFIX = "Automatic triage failed"
+
+
 def _failed_classification(reason: str) -> TriageDecision:
     """Zero-confidence decision, so an email is escalated rather than lost when the LLM fails."""
     return TriageDecision(
@@ -53,7 +56,7 @@ def _failed_classification(reason: str) -> TriageDecision:
         action="escalate_human",
         draft_body=None,
         cited_sop_ids=[],
-        escalation_reason=f"Automatic triage failed: {reason}",
+        escalation_reason=f"{FAILED_PREFIX}: {reason}",
     )
 
 

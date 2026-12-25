@@ -6,7 +6,11 @@ from fastapi.testclient import TestClient
 from run_eval import run_eval
 
 from triage_engine.api import create_app
-from triage_engine.classifier import OpenAICompatClassifier
+from triage_engine.classifier import (
+    ClassifierError,
+    MockTriageClassifier,
+    OpenAICompatClassifier,
+)
 from triage_engine.config import Settings
 from triage_engine.guardrails import apply_guardrails
 from triage_engine.retriever import SopRetriever, load_sops
@@ -179,3 +183,19 @@ def test_rate_limited_llm_call_waits_and_retries(settings, monkeypatch):
     assert classifier.classify(ticket, []) == decision
     assert waits == [3.0]
     assert responses == []
+
+
+def test_eval_report_counts_model_failures(settings, monkeypatch):
+    class FailsOnce(MockTriageClassifier):
+        def classify(self, ticket, matches):
+            if ticket.subject == "Chargeback filed":
+                raise ClassifierError("LLM returned HTTP 429")
+            return super().classify(ticket, matches)
+
+    monkeypatch.setattr("triage_engine.api.build_classifier", lambda settings: FailsOnce())
+
+    report = run_eval(settings)
+
+    # The failed ticket had to be escalated anyway, so accuracy alone would hide the failure.
+    assert report["routing_accuracy_pct"] == 100.0
+    assert report["classifier_failures"] == 1
