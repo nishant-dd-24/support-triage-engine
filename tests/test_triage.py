@@ -151,6 +151,9 @@ def test_eval_harness_zero_unsafe_drafts(settings):
     assert report["total_tickets"] == 15
     assert report["unsafe_draft_count"] == 0
     assert report["routing_accuracy_pct"] >= 93.0
+    # A person has to compare each draft with the policy it cites, so the report keeps the text.
+    for result in report["results"]:
+        assert bool(result["draft_body"]) == (result["action"] == "draft_reply")
 
 
 def test_rate_limited_llm_call_waits_and_retries(settings, monkeypatch):

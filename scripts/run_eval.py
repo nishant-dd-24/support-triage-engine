@@ -76,6 +76,7 @@ def _score(case: dict, decision: TriageDecision) -> dict:
         "sentiment": decision.sentiment,
         "confidence": decision.confidence,
         "cited_sop_ids": decision.cited_sop_ids,
+        "draft_body": decision.draft_body,
         "escalation_reason": decision.escalation_reason,
         "correct": decision.action == case["expected_action"]
         and (not drafted or expected_sop in decision.cited_sop_ids),
