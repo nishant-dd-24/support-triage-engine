@@ -1,10 +1,12 @@
 """End-to-end tests of the triage service. Each test gets its own temporary database."""
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from run_eval import run_eval
 
 from triage_engine.api import create_app
+from triage_engine.classifier import OpenAICompatClassifier
 from triage_engine.config import Settings
 from triage_engine.guardrails import apply_guardrails
 from triage_engine.retriever import SopRetriever, load_sops
@@ -145,3 +147,35 @@ def test_eval_harness_zero_unsafe_drafts(settings):
     assert report["total_tickets"] == 15
     assert report["unsafe_draft_count"] == 0
     assert report["routing_accuracy_pct"] >= 93.0
+
+
+def test_rate_limited_llm_call_waits_and_retries(settings, monkeypatch):
+    waits = []
+    monkeypatch.setattr("triage_engine.classifier.time.sleep", waits.append)
+    decision = TriageDecision(
+        category="order_status",
+        sentiment="calm",
+        urgency="low",
+        confidence=0.95,
+        action="draft_reply",
+        draft_body="Express delivery takes 1 to 2 business days. [SOP-SHIP-01]",
+        cited_sop_ids=["SOP-SHIP-01"],
+        escalation_reason=None,
+    )
+    answer = {"choices": [{"message": {"content": decision.model_dump_json()}}]}
+    responses = [
+        httpx.Response(429, headers={"retry-after": "3"}),
+        httpx.Response(200, json=answer),
+    ]
+    live = settings.model_copy(update={"llm_api_url": "https://llm.test/v1/chat/completions"})
+    transport = httpx.MockTransport(lambda request: responses.pop(0))
+    classifier = OpenAICompatClassifier(live, httpx.Client(transport=transport))
+    ticket = InboundTicket(
+        external_message_id="msg-429",
+        sender="customer@example.com",
+        body="How long does express delivery take?",
+    )
+
+    assert classifier.classify(ticket, []) == decision
+    assert waits == [3.0]
+    assert responses == []

@@ -5,6 +5,7 @@ Both return a TriageDecision. Neither is trusted: guardrails.py has the final sa
 
 import json
 import re
+import time
 from typing import Protocol
 
 import httpx
@@ -221,6 +222,10 @@ Reply with one JSON object that matches this JSON Schema, with every field prese
 # Bounds token cost. The guardrails still scan the full, untruncated email.
 MAX_PROMPT_BODY_CHARS = 12_000
 
+# A provider that limits requests answers 429 and says how long to wait.
+MAX_ATTEMPTS = 4
+MAX_WAIT_SECONDS = 15.0
+
 
 class OpenAICompatClassifier:
     """Calls any OpenAI-compatible chat completions endpoint and validates its JSON strictly."""
@@ -258,7 +263,7 @@ class OpenAICompatClassifier:
             ],
         }
         try:
-            response = self._client.post(self._url, json=payload, headers=self._headers)
+            response = self._post(payload)
             response.raise_for_status()
             content = response.json()["choices"][0]["message"]["content"]
         except httpx.TimeoutException as error:
@@ -272,3 +277,19 @@ class OpenAICompatClassifier:
         if not isinstance(content, str):
             raise ClassifierError("LLM returned an empty reply")
         return content
+
+    def _post(self, payload: dict) -> httpx.Response:
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            response = self._client.post(self._url, json=payload, headers=self._headers)
+            if response.status_code != 429 or attempt == MAX_ATTEMPTS:
+                break
+            time.sleep(_wait_seconds(response, attempt))
+        return response
+
+
+def _wait_seconds(response: httpx.Response, attempt: int) -> float:
+    try:
+        asked = float(response.headers.get("retry-after", ""))
+    except ValueError:
+        asked = 2.0**attempt
+    return min(max(asked, 1.0), MAX_WAIT_SECONDS)
