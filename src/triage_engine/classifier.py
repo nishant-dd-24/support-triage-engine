@@ -218,6 +218,7 @@ do not cover. Set confidence to how sure you are that the category and action ar
 
 Use category "refund_dispute" only when the customer asks for money back, questions a charge or
 disputes a payment. A question about how to return or exchange an item is "order_status".
+Use "out_of_scope" only when none of the supplied SOPs covers the question.
 
 Reply with one JSON object that matches this JSON Schema, with every field present:
 {json.dumps(TriageDecision.model_json_schema())}"""
