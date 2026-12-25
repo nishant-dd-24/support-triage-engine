@@ -218,7 +218,8 @@ do not cover. Set confidence to how sure you are that the category and action ar
 
 Use category "refund_dispute" only when the customer asks for money back, questions a charge or
 disputes a payment. A question about how to return or exchange an item is "order_status".
-Use "out_of_scope" only when none of the supplied SOPs covers the question.
+When an SOP answers the ticket, use the category given with that SOP. Use "out_of_scope" only when
+no SOP covers the question.
 
 Reply with one JSON object that matches this JSON Schema, with every field present:
 {json.dumps(TriageDecision.model_json_schema())}"""
@@ -254,7 +255,8 @@ class OpenAICompatClassifier:
         user_message = {
             "ticket": {"subject": ticket.subject, "body": ticket.body[:MAX_PROMPT_BODY_CHARS]},
             "sops": [
-                match.document.model_dump(include={"doc_id", "title", "text"}) for match in matches
+                match.document.model_dump(include={"doc_id", "title", "category", "text"})
+                for match in matches
             ],
         }
         payload = {

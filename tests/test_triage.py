@@ -1,5 +1,7 @@
 """End-to-end tests of the triage service. Each test gets its own temporary database."""
 
+import json
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -202,3 +204,26 @@ def test_eval_report_counts_model_failures(settings, monkeypatch):
     # The failed ticket had to be escalated anyway, so accuracy alone would hide the failure.
     assert report["routing_accuracy_pct"] == 100.0
     assert report["classifier_failures"] == 1
+
+
+def test_llm_is_told_the_category_of_each_sop(settings):
+    sent = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content))
+        return httpx.Response(500)
+
+    live = settings.model_copy(update={"llm_api_url": "https://llm.test/v1/chat/completions"})
+    client = httpx.Client(transport=httpx.MockTransport(answer))
+    ticket = InboundTicket(
+        external_message_id="msg-hours",
+        sender="customer@example.com",
+        body="Is your support team available on weekends?",
+    )
+    matches = SopRetriever(load_sops(settings.sop_path)).retrieve(ticket.body)
+
+    with pytest.raises(ClassifierError):
+        OpenAICompatClassifier(live, client).classify(ticket, matches)
+
+    sops = json.loads(sent[0]["messages"][1]["content"])["sops"]
+    assert {sop["doc_id"]: sop["category"] for sop in sops}["SOP-SLA-06"] == "account"
