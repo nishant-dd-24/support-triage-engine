@@ -216,6 +216,9 @@ Otherwise choose "escalate_human", set draft_body to null and explain why in esc
 Always escalate angry customers, refunds, payment disputes, legal threats and anything the SOPs
 do not cover. Set confidence to how sure you are that the category and action are both right.
 
+Use category "refund_dispute" only when the customer asks for money back, questions a charge or
+disputes a payment. A question about how to return or exchange an item is "order_status".
+
 Reply with one JSON object that matches this JSON Schema, with every field present:
 {json.dumps(TriageDecision.model_json_schema())}"""
 
