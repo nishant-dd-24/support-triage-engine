@@ -32,9 +32,13 @@ class TriagePipeline:
         self._retriever = SopRetriever(load_sops(settings.sop_path))
         self._classifier = classifier or build_classifier(settings)
         self._confidence_threshold = settings.confidence_threshold
+        self._live = settings.mode == "live"
 
     def triage(self, ticket: InboundTicket) -> TriageDecision:
         matches = self._retriever.retrieve(f"{ticket.subject}\n\n{ticket.body}")
+        if not matches and self._live:
+            # Word matching misses typos and unusual phrasing. An LLM can still find the policy.
+            matches = self._retriever.everything()
         try:
             decision = self._classifier.classify(ticket, matches)
         except ClassifierError as error:

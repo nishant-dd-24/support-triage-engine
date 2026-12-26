@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from run_eval import run_eval
 
-from triage_engine.api import create_app
+from triage_engine.api import TriagePipeline, create_app
 from triage_engine.classifier import (
     ClassifierError,
     MockTriageClassifier,
@@ -206,6 +206,24 @@ def test_eval_report_counts_model_failures(settings, monkeypatch):
     # The failed ticket had to be escalated anyway, so accuracy alone would hide the failure.
     assert report["routing_accuracy_pct"] == 100.0
     assert report["classifier_failures"] == 1
+
+
+def test_live_mode_offers_every_sop_when_word_matching_finds_none(settings):
+    offered = []
+
+    class Recorder(MockTriageClassifier):
+        def classify(self, ticket, matches):
+            offered.append([match.document.doc_id for match in matches])
+            return super().classify(ticket, matches)
+
+    ticket = InboundTicket(
+        external_message_id="msg-typo", sender="customer@example.com", body="wen wil it arive??"
+    )
+    TriagePipeline(settings, Recorder()).triage(ticket)
+    TriagePipeline(settings.model_copy(update={"mode": "live"}), Recorder()).triage(ticket)
+
+    assert offered[0] == []
+    assert len(offered[1]) == 6
 
 
 def test_llm_is_told_the_category_of_each_sop(settings):

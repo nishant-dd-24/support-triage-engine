@@ -85,6 +85,10 @@ class SopRetriever:
             return []
         return [match for match in matches[:TOP_K] if match.score > 0]
 
+    def everything(self) -> list[SopMatch]:
+        """Every SOP, unscored, for a reader that can judge relevance itself."""
+        return [SopMatch(document=document, score=0.0) for document in self._documents]
+
     @staticmethod
     def _count_terms(document: SopDocument) -> Counter[str]:
         counts = Counter(tokenize(document.text))

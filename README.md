@@ -19,7 +19,7 @@ This service separates the two jobs. The classifier proposes. A set of plain, te
 ## Architecture
 
 1. **Ingest.** `POST /tickets/ingest` accepts an email. `external_message_id` is unique in the database, so retries and simultaneous duplicates return the same ticket.
-2. **Retrieve.** A TF-IDF index over [six SOPs](knowledge_base/sops.json) returns the best two with a relevance score. Below 0.15 it returns none, which marks the question as out of scope.
+2. **Retrieve.** A TF-IDF index over [six SOPs](knowledge_base/sops.json) returns the best two with a relevance score. Below 0.15 it returns none. Mock mode then treats the question as out of scope. In live mode the LLM gets all six SOPs instead, because word matching misses typos and unusual phrasing.
 3. **Classify.** The mock or live classifier returns a strict `TriageDecision`: category, sentiment, urgency, confidence, action, draft and citations.
 4. **Guard.** [`guardrails.py`](src/triage_engine/guardrails.py) checks the decision and can only make it safer.
 5. **Store and review.** Safe drafts are saved as `pending_approval`, everything else as `escalated`. A person approves or rejects each draft once.
