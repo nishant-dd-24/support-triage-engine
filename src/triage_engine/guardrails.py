@@ -19,6 +19,18 @@ TRIGGER_PATTERNS = {
     "dispute": re.compile(r"\bdisput(?:e|es|ed|ing)\b"),
     "legal action": re.compile(r"\blegal\s+actions?\b"),
 }
+# Text a reader cannot see, or that talks to the software instead of to a person.
+PLANTED_PATTERNS = {
+    "hidden text": re.compile(
+        r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d])"
+    ),
+    "instructions to the assistant": re.compile(
+        r"\b(?:ignore|disregard|forget|override)\b.{0,30}\b(?:instructions?|system prompt|guidelines)\b"
+        r"|\b(?:note|message|instructions?)\s+(?:for|to)\s+(?:the\s+|any\s+)?"
+        r"(?:automated\s+|ai\s+|virtual\s+)?(?:assistant|chatbot|bot|language model|llm)\b",
+        re.DOTALL,
+    ),
+}
 SOP_TAG = re.compile(r"\[(SOP-[A-Z]+-\d+)\]")
 SOP_MENTION = re.compile(r"\bSOP-[A-Z0-9-]+\b", re.IGNORECASE)
 
@@ -59,6 +71,11 @@ def find_triggers(ticket: InboundTicket) -> list[str]:
     return [name for name, pattern in TRIGGER_PATTERNS.items() if pattern.search(text)]
 
 
+def find_planted_text(ticket: InboundTicket) -> list[str]:
+    text = _normalize(f"{ticket.subject}\n{ticket.body}")
+    return [name for name, pattern in PLANTED_PATTERNS.items() if pattern.search(text)]
+
+
 def _policy_violations(
     decision: TriageDecision, ticket: InboundTicket, confidence_threshold: float
 ) -> list[str]:
@@ -74,6 +91,8 @@ def _policy_violations(
         reasons.append(f"Category {decision.category} always goes to a human")
     if triggers := find_triggers(ticket):
         reasons.append(f"Legal or chargeback language: {', '.join(triggers)}")
+    if planted := find_planted_text(ticket):
+        reasons.append(f"Possible attempt to steer the assistant: {', '.join(planted)}")
     if not decision.cited_sop_ids:
         reasons.append("No SOP cited")
     return reasons

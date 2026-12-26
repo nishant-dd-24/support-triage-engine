@@ -50,6 +50,7 @@ These rules are ordinary Python, run after every classifier, and do not depend o
 | Sentiment is angry or frustrated | An upset customer should not get a template |
 | Category is `refund_dispute` or `out_of_scope` | Money and unknowns need judgment |
 | The email mentions a lawyer, attorney, chargeback, dispute or legal action | Matched in the original text, including forms such as "disputing" and "charge-back" |
+| The email holds hidden text or instructions to the assistant | Someone may be trying to steer the reply |
 | No SOP is cited | No source, no draft |
 | A cited SOP was not retrieved for this ticket | Catches policy IDs a model made up |
 | The draft lacks the `[SOP-...]` tag it claims | The reviewer must be able to check the source |
