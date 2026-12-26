@@ -25,7 +25,7 @@
     "title": "Invoice Copies & Tax Receipts",
     "category": "billing",
     "keywords": ["invoice", "receipt", "tax", "vat", "billing", "pdf", "copy", "accounting", "company details"],
-    "text": "Every invoice and tax receipt is available as a PDF under Settings, Billing, Invoice history. To add a company name, billing address or VAT number, update your billing details before the next renewal and it will appear on all later invoices. If an issued invoice needs corrected company details, reply with the invoice number and the correct details and we will reissue it within 2 business days. Invoices are emailed to the billing contact on the day of each payment."
+    "text": "Every invoice and tax receipt is available as a PDF under Settings, Billing, Invoice history. To add or change a company name, billing address or VAT number, update your billing details under Settings, Billing, Billing details before the next renewal and it will appear on all later invoices. If an issued invoice needs corrected company details, reply with the invoice number and the correct details and we will reissue it within 2 business days. Invoices are emailed to the billing contact on the day of each payment."
   },
   {
     "doc_id": "SOP-SUB-05",
