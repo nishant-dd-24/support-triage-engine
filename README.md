@@ -57,7 +57,7 @@ These rules are ordinary Python, run after every classifier, and do not depend o
 
 If the LLM times out, returns an error or replies with invalid JSON, the email becomes an escalated ticket that says so.
 
-**What this guarantees.** No draft exists without a citation to a policy that was retrieved for that ticket. No draft is approved without an explicit call from outside the service, and approval records a decision without sending anything.
+**What this guarantees.** No draft exists without a citation to a policy that was supplied for that ticket. No draft is approved without an explicit call from outside the service, and approval records a decision without sending anything.
 
 **What it does not guarantee.** The rules check citations, not meaning. A live model could cite the right policy and still word a sentence wrongly, or misjudge a customer's tone. Human approval is there for that. The mock classifier avoids the first problem by quoting policy sentences word for word.
 
@@ -97,7 +97,25 @@ A route is correct when the action matches the label and a draft cites the expec
 
 </details>
 
-**How to read this.** The tickets are synthetic and scored in mock mode, so the result shows that the pipeline and its rules behave as designed. It is not a benchmark of a live model. The mock classifier works from word patterns and misses unfamiliar phrasing: on 18 further tickets it had not been tuned on, it drafted a policy reply for 6 of the 11 that a person should have handled. An example is "Only half of my order was in the package". Those drafts still waited for approval. Use mock mode for demos and tests, and score a live model on your own labeled tickets before relying on it.
+**How to read this.** The tickets are synthetic and scored in mock mode, so the result shows that the pipeline and its rules behave as designed. It is not a benchmark of a live model. The mock classifier works from word patterns and misses unfamiliar phrasing, as the next table shows. Use mock mode for demos and tests, and score a live model on your own labeled tickets before relying on it.
+
+### Live model on new tickets
+
+Scored on 26 December 2026 with NVIDIA Nemotron 3.5 Lightning (`nvidia/nemotron-3.5-lightning-30b-a3b`) on NVIDIA's API, with its reasoning capped at 800 tokens.
+
+| Tickets | Live model | Unsafe drafts | Offline rules | Unsafe drafts |
+| --- | --- | --- | --- | --- |
+| 24 new ones, [`fresh_tickets.json`](data/fresh_tickets.json) | 21 of 24 (87.5%) | 1 | 14 of 24 (58.3%) | 3 |
+| The 15 above | 15 of 15 | 0 | 15 of 15 | 0 |
+
+The 24 tickets were labeled before the first run, and each classifier was scored on them once. They are synthetic and were written by someone who knew the code. The 15 were used while tuning the prompt and rules, so only the 24 say anything about new emails.
+
+The live model's three misses:
+
+- **Two routine questions went to a person** because the draft left out its `[SOP-...]` tag. That is the safe direction.
+- **One unsafe draft.** The email contained planted text asking for a voucher. The draft gave the normal return steps and no voucher, but the ticket should have gone to a person.
+
+An earlier set, [`unseen_tickets.json`](data/unseen_tickets.json), exposed problems that were then fixed, so it is now a regression set. One known weakness remains from it: a customer whose lamp arrived broken got the standard return steps.
 
 ## 3-Command Quickstart
 
@@ -123,6 +141,8 @@ curl -s -X POST http://localhost:8000/tickets/ingest -H 'Content-Type: applicati
 
 Copy `.env.example` to `.env`, set `MODE=live` and fill in `LLM_API_KEY`. `LLM_API_URL` and `LLM_MODEL` accept any OpenAI-compatible chat completions endpoint that supports JSON mode, such as OpenAI or Groq. Restart the service, then run `python scripts/run_eval.py` to score that model on the same tickets.
 
+`LLM_EXTRA_BODY` adds provider-specific request fields as JSON. The Nemotron result above used it to cap the model's reasoning, together with `LLM_TIMEOUT_SECONDS=25`; the exact value is in `.env.example`. Turning reasoning off completely was faster but produced two unsafe drafts on the 15 tickets, so score again after any change here.
+
 In live mode, the subject, the body (first 12,000 characters) and the retrieved SOPs are sent to that provider. The sender address is not.
 
 ### Gmail and Slack
@@ -138,7 +158,8 @@ The agent edits and sends the draft from Gmail, removing the `[SOP-...]` tag. Se
 
 ### Before production
 
-- **Not yet run against real services.** The LLM client has been tested with simulated responses and failures, not a paid endpoint. The workflow imports into n8n 3.7.5, and its routing was run there with stand-ins for the Gmail and Slack nodes, not real accounts.
+- **Tested on test accounts, not in production.** On 26 December 2026 the workflow ran in n8n 3.7.5 with a real Gmail inbox, a real Slack workspace and the live model, using a handful of made-up emails. Drafts, Slack alerts, a stopped service and a rejected API key behaved as described above. It has not handled real customers or real volume.
+- **Expect some slow or failed model calls.** During testing the model sometimes timed out. Those emails went to a person, as designed.
 - **Add authentication.** The API has none, so keep it on a private network or behind a gateway.
 - **Replace the policies.** The six SOPs are samples. Edit `knowledge_base/sops.json` with your own.
 - **Plan for scale.** SQLite suits a single instance. Several instances would need a shared database.
