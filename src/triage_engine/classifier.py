@@ -230,6 +230,10 @@ MAX_PROMPT_BODY_CHARS = 12_000
 # A provider that limits requests answers 429 and says how long to wait.
 MAX_ATTEMPTS = 4
 MAX_WAIT_SECONDS = 15.0
+BUSY_STATUSES = frozenset({429, 502, 503, 504})
+
+# The n8n workflow stops waiting after 60 seconds, so no retry may start that could end later.
+RETRY_BUDGET_SECONDS = 55.0
 
 
 class OpenAICompatClassifier:
@@ -240,6 +244,7 @@ class OpenAICompatClassifier:
         self._model = settings.llm_model
         key = settings.llm_api_key.get_secret_value() if settings.llm_api_key else ""
         self._headers = {"Authorization": f"Bearer {key}"} if key else {}
+        self._timeout = settings.llm_timeout_seconds
         self._client = client or httpx.Client(timeout=settings.llm_timeout_seconds)
 
     def classify(self, ticket: InboundTicket, matches: list[SopMatch]) -> TriageDecision:
@@ -285,11 +290,24 @@ class OpenAICompatClassifier:
         return content
 
     def _post(self, payload: dict) -> httpx.Response:
+        """Retry a busy or silent provider while there is time left."""
+        started = time.monotonic()
         for attempt in range(1, MAX_ATTEMPTS + 1):
-            response = self._client.post(self._url, json=payload, headers=self._headers)
-            if response.status_code != 429 or attempt == MAX_ATTEMPTS:
+            response, timeout_error, wait = None, None, 0.0
+            try:
+                response = self._client.post(self._url, json=payload, headers=self._headers)
+            except httpx.TimeoutException as error:
+                timeout_error = error
+            else:
+                if response.status_code not in BUSY_STATUSES:
+                    return response
+                wait = _wait_seconds(response, attempt)
+            latest_end = time.monotonic() - started + wait + self._timeout
+            if attempt == MAX_ATTEMPTS or latest_end > RETRY_BUDGET_SECONDS:
                 break
-            time.sleep(_wait_seconds(response, attempt))
+            time.sleep(wait)
+        if timeout_error:
+            raise timeout_error
         return response
 
 

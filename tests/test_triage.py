@@ -216,6 +216,32 @@ def test_rate_limited_llm_call_waits_and_retries(settings, monkeypatch):
     assert responses == []
 
 
+def test_llm_timeout_is_retried_within_the_time_budget(settings):
+    def calls_made(timeout_seconds: float) -> int:
+        calls = []
+
+        def time_out(request: httpx.Request) -> httpx.Response:
+            calls.append(request)
+            raise httpx.ReadTimeout("too slow", request=request)
+
+        live = settings.model_copy(
+            update={
+                "llm_api_url": "https://llm.test/v1/chat/completions",
+                "llm_timeout_seconds": timeout_seconds,
+            }
+        )
+        classifier = OpenAICompatClassifier(
+            live, httpx.Client(transport=httpx.MockTransport(time_out))
+        )
+        ticket = InboundTicket(external_message_id="msg-slow", sender="customer@example.com")
+        with pytest.raises(ClassifierError, match="timed out"):
+            classifier.classify(ticket, [])
+        return len(calls)
+
+    assert calls_made(25) > 1
+    assert calls_made(60) == 1
+
+
 def test_eval_report_counts_model_failures(settings, monkeypatch):
     class FailsOnce(MockTriageClassifier):
         def classify(self, ticket, matches):
