@@ -13,7 +13,7 @@ Support teams answer the same questions about tracking, passwords and invoices e
 This service separates the two jobs. The classifier proposes. A set of plain, testable rules decides whether that proposal may become a draft at all.
 
 - **Routine questions** arrive as a ready draft with its source, so an agent reviews instead of writing.
-- **Refunds, disputes, legal threats and angry customers** go straight to a person, with every reason listed.
+- **Refunds, disputes, legal threats and angry or frustrated customers** go straight to a person, with every reason listed.
 - **Questions no policy covers** are escalated rather than guessed at.
 
 ## Architecture
@@ -47,7 +47,7 @@ These rules are ordinary Python, run after every classifier, and do not depend o
 | Rule | Why |
 | --- | --- |
 | Confidence is below 0.80 | Unsure means a person decides |
-| Sentiment is angry | An upset customer should not get a template |
+| Sentiment is angry or frustrated | An upset customer should not get a template |
 | Category is `refund_dispute` or `out_of_scope` | Money and unknowns need judgment |
 | The email mentions a lawyer, attorney, chargeback, dispute or legal action | Matched in the original text, including forms such as "disputing" and "charge-back" |
 | No SOP is cited | No source, no draft |

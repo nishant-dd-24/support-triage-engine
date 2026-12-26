@@ -68,8 +68,8 @@ def _policy_violations(
             f"Confidence {decision.confidence:.2f} is below the"
             f" {confidence_threshold:.2f} threshold"
         )
-    if decision.sentiment == "angry":
-        reasons.append("Customer is angry")
+    if decision.sentiment != "calm":
+        reasons.append(f"Customer is {decision.sentiment}")
     if decision.category in ESCALATED_CATEGORIES:
         reasons.append(f"Category {decision.category} always goes to a human")
     if triggers := find_triggers(ticket):

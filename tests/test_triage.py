@@ -108,6 +108,8 @@ def test_guardrails_override_unsafe_llm_output(settings):
 
     unsafe_outputs = {
         "0.62": {"confidence": 0.62},
+        "Customer is frustrated": {"sentiment": "frustrated"},
+        "Customer is angry": {"sentiment": "angry"},
         "No SOP cited": {"cited_sop_ids": []},
         "not retrieved: SOP-FAKE-99": {
             "cited_sop_ids": ["SOP-FAKE-99"],
