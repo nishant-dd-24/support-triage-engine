@@ -276,14 +276,19 @@ def test_live_mode_offers_every_sop_when_word_matching_finds_none(settings):
     assert len(offered[1]) == 6
 
 
-def test_llm_is_told_the_category_of_each_sop(settings):
+def test_llm_request_has_sop_categories_and_extra_fields(settings):
     sent = []
 
     def answer(request: httpx.Request) -> httpx.Response:
         sent.append(json.loads(request.content))
         return httpx.Response(500)
 
-    live = settings.model_copy(update={"llm_api_url": "https://llm.test/v1/chat/completions"})
+    live = settings.model_copy(
+        update={
+            "llm_api_url": "https://llm.test/v1/chat/completions",
+            "llm_extra_body": {"reasoning": "off", "model": "other"},
+        }
+    )
     client = httpx.Client(transport=httpx.MockTransport(answer))
     ticket = InboundTicket(
         external_message_id="msg-hours",
@@ -297,3 +302,5 @@ def test_llm_is_told_the_category_of_each_sop(settings):
 
     sops = json.loads(sent[0]["messages"][1]["content"])["sops"]
     assert {sop["doc_id"]: sop["category"] for sop in sops}["SOP-SLA-06"] == "account"
+    assert sent[0]["reasoning"] == "off"
+    assert sent[0]["model"] == settings.llm_model

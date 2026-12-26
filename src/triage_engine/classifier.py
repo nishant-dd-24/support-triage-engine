@@ -250,6 +250,7 @@ class OpenAICompatClassifier:
         key = settings.llm_api_key.get_secret_value() if settings.llm_api_key else ""
         self._headers = {"Authorization": f"Bearer {key}"} if key else {}
         self._timeout = settings.llm_timeout_seconds
+        self._extra_body = settings.llm_extra_body
         self._client = client or httpx.Client(timeout=settings.llm_timeout_seconds)
 
     def classify(self, ticket: InboundTicket, matches: list[SopMatch]) -> TriageDecision:
@@ -270,6 +271,7 @@ class OpenAICompatClassifier:
             ],
         }
         payload = {
+            **self._extra_body,
             "model": self._model,
             "temperature": 0,
             "response_format": {"type": "json_object"},

@@ -1,7 +1,7 @@
 """Runtime settings, read from environment variables or a local .env file."""
 
 from pathlib import Path
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import Field, HttpUrl, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     llm_model: str = "gpt-4o-mini"
     llm_timeout_seconds: float = Field(default=20.0, gt=0)
+    # Provider-specific request fields, as a JSON object. They cannot replace the ones we set.
+    llm_extra_body: dict[str, Any] = Field(default_factory=dict)
 
     confidence_threshold: float = Field(default=0.80, ge=0.0, le=1.0)
     minutes_saved_per_draft: float = Field(default=4.5, ge=0.0)
